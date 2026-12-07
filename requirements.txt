@@ -1,0 +1,15 @@
+streamlit
+langchain
+langchain-community
+langchain-groq
+langchain-ollama
+langchain-huggingface
+langchain-chroma
+langchain-classic
+pypdf
+sentence-transformers
+chromadb
+python-dotenv
+rank_bm25
+groq
+ollama
