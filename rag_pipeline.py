@@ -123,3 +123,62 @@ def initialize_rag(llm_choice="groq"):
     vectorstore = create_vector_store(chunks)
     rag_chain, retriever = get_rag_chain(vectorstore, chunks, llm_choice)
     return rag_chain, retriever, chunks
+
+
+# ============================================================
+# BM25 : fonction utilitaire pour tester la recherche lexicale
+# ============================================================
+def build_bm25_retriever(chunks, k=3):
+    """Construit un retriever BM25 à partir des chunks."""
+    bm25 = BM25Retriever.from_documents(chunks)
+    bm25.k = k
+    return bm25
+
+
+def test_bm25(chunks, query="What is the main topic?", k=3):
+    """Affiche les top-k chunks retournés par BM25 pour une requête."""
+    print("\n" + "=" * 60)
+    print(f"🔎 TEST BM25 — Requête : {query!r} (top {k})")
+    print("=" * 60)
+    bm25 = build_bm25_retriever(chunks, k=k)
+    results = bm25.invoke(query)
+    for i, doc in enumerate(results, 1):
+        source = doc.metadata.get("source", "inconnu")
+        page = doc.metadata.get("page", "?")
+        snippet = doc.page_content[:300].replace("\n", " ")
+        print(f"\n[{i}] source={source} | page={page}")
+        print(f"    {snippet}...")
+    return results
+
+
+if __name__ == "__main__":
+    # 1) Chargement + nettoyage
+    docs = load_and_parse_documents()
+    print("--- EXTRAIT DU TEXTE EXTRAIT ET NETTOYÉ ---")
+    print(docs[0].page_content[:800])  # Affiche les 800 premiers caractères
+
+    # 2) Chunking
+    chunks = chunk_documents(docs)
+    print(f"\n📄 Nombre de chunks : {len(chunks)}")
+
+    # 3) Test BM25 seul (recherche lexicale)
+    test_bm25(chunks, query="What is the main topic?", k=3)
+
+#     # 4) (Optionnel) Test du pipeline complet hybride + LLM
+#     #    Décommente les lignes ci-dessous pour lancer la génération.
+    
+#     # vectorstore = create_vector_store(chunks)
+#     # rag_chain, ensemble_retriever = get_rag_chain(vectorstore, chunks, llm_choice="groq")
+#     # answer = rag_chain.invoke("What is the main topic?")
+#     # print("\n🧠 Réponse :\n", answer)
+
+# if __name__ == "__main__":
+#     docs = load_and_parse_documents()
+#     chunks = chunk_documents(docs)
+#     print(f"Nombre total de chunks : {len(chunks)}")
+#     print("\n--- CHUNK 1 ---")
+#     print(chunks[0].page_content[:300] + "...")
+#     print("Métadonnées :", chunks[0].metadata)
+#     print("\n--- CHUNK 2 ---")
+#     print(chunks[1].page_content[:300] + "...")
+#     print("Métadonnées :", chunks[1].metadata)
